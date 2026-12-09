@@ -1,5 +1,7 @@
 tests/downloads/
 tests/results.json
+.fixture/
+data/
 __pycache__/
 # Generated/runtime files excluded from GSB delivery
 **/target/
@@ -58,7 +60,6 @@ node_modules/
 **/__pycache__/
 *.py[cod]
 frontend/dist/
-**/dist/
 **/build/
 coverage/
 .env
@@ -92,3 +93,4 @@ temp/
 *recording*.webm
 *recording*.mp4
 *trace*.jsonl
+**/dist/

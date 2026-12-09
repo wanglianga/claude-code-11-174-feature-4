@@ -1,7 +1,17 @@
-# 一键启动：docker compose up --build  →  http://localhost:8000
+# 一键启动：docker compose up --build
+# 然后用 Chromium 打开 http://localhost:8000
+#   甲项目（默认）：http://localhost:8000/?project=alpha  复核员 沈知微
+#   乙项目冷开：    http://localhost:8000/?project=beta   复核员 顾行舟
 services:
   workbench:
     build: .
+    image: interview-review-workbench:174-4
     ports:
       - "8000:8000"
+    environment:
+      LAB_HOST: "0.0.0.0"
+      LAB_PORT: "8000"
+      LAB_DATA_DIR: "/app/data"
+    volumes:
+      - ./data:/app/data
     restart: unless-stopped

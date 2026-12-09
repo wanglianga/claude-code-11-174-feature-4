@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>访谈工作台 · 带来源的结论复核</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>访谈工作台</h1>
+    <p class="subtitle">带来源的结论复核 · 每条结论绑定可核验的访谈原话与许可状态</p>
+  </div>
+  <div class="project-switch">
+    <label for="role">研究项目</label>
+    <select id="role" aria-label="选择研究项目">
+      <option value="alpha">甲项目</option>
+      <option value="beta">乙项目</option>
+    </select>
+    <span id="reviewer-badge" class="reviewer-badge"></span>
+    <a class="cold-link" href="/?project=beta" id="beta-cold-link">乙项目冷开 ↗</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="decision" class="decision" role="status" aria-live="polite">正在初始化工作台…</p>
+  <p id="cards" class="cards-line" aria-live="polite"></p>
+
+  <section id="board" class="board" aria-label="结论卡与复核操作"></section>
+
+  <section id="evidence" class="evidence-section" aria-label="证据区" data-ready="loading">
+    <div class="section-head">
+      <h2>证据区</h2>
+      <p class="section-hint">按引用逐项挂载来源原文；不预载整批笔记，隐藏节点同样计入 DOM 原文占用（合计上限 13 KiB）。</p>
+    </div>
+    <div id="evidence-grid" class="evidence-grid"></div>
+    <div id="shared" class="compare-bar" hidden></div>
+  </section>
+
+  <section class="audit-section" aria-label="审阅记录">
+    <div class="section-head">
+      <h2>审阅记录</h2>
+      <p class="section-hint">确认、退回、撤回与反例核对均追加留痕；撤回来源不会删除既有审阅记录。</p>
+    </div>
+    <ul id="audit" class="audit"></ul>
+  </section>
+
+  <footer class="foot">
+    <p>本工作台为题目隔离样例：项目、复核员与访谈内容均为本地虚构角色与数据。甲项目 E17/E42 原文与附件复现包同源；服务端按项目与来源逐条授权。</p>
+    <p>接口文档：<a href="/openapi.json">OpenAPI 3.0（openapi.json）</a> · <a href="/docs.html">接口说明页</a> · 本地启动见 <code>README.md</code></p>
+  </footer>
+</main>
+
+<script src="/app.js" defer></script>
+</body>
+</html>

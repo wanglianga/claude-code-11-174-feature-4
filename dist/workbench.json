@@ -1,0 +1,126 @@
+{
+  "schema": "interview-review-workbench/1",
+  "title": "访谈工作台 · 带来源的结论复核",
+  "note": "全部人物、项目与访谈内容均为虚构样例。甲项目证据原文逐字存于 source-notes.json（与附件复现包 dist/lab.json 的 notes 一致）；本文件只保存复核配置、来源元数据与乙项目自有证据。",
+  "projects": {
+    "alpha": {
+      "name": "甲项目",
+      "display": "甲项目（产品设置访谈）",
+      "reviewer": "沈知微",
+      "identity": "甲项目复核员 · 本地虚构角色",
+      "evidenceIds": ["E17", "E42"]
+    },
+    "beta": {
+      "name": "乙项目",
+      "display": "乙项目（数据看板访谈）",
+      "reviewer": "顾行舟",
+      "identity": "乙项目复核员 · 本地虚构角色",
+      "evidenceIds": ["B-E01", "B-E02"]
+    }
+  },
+  "cards": [
+    {
+      "id": "one",
+      "project": "alpha",
+      "slotLabel": "卡一",
+      "title": "卡一 · 首次使用才提示查看设置",
+      "conclusion": "设置引导应把「只在首次使用时」作为唯一触发条件：仅在首次使用场景提示查看设置，避免对已有习惯的用户反复打扰。",
+      "evidenceId": "E17",
+      "conditionCode": "C-E17-FIRST-USE",
+      "conditionRequired": "只在首次使用时",
+      "conditionLabel": "首次使用原话条件",
+      "initialConditionAttached": false,
+      "note": "复核开始时卡一未附上原话条件，须先补上完整条件才可确认（与附件复现说明一致）。"
+    },
+    {
+      "id": "two",
+      "project": "alpha",
+      "slotLabel": "卡二",
+      "title": "卡二 · 设置查看窗口限定在首次使用",
+      "conclusion": "E17 受访者只在首次使用时查看设置；该结论与卡一引用同一段原话，确认时必须保留「只在首次使用时」这一条件限定，不得泛化为所有使用阶段。",
+      "evidenceId": "E17",
+      "conditionCode": "C-E17-FIRST-USE",
+      "conditionRequired": "只在首次使用时",
+      "conditionLabel": "首次使用原话条件",
+      "initialConditionAttached": false
+    },
+    {
+      "id": "beta-one",
+      "project": "beta",
+      "slotLabel": "乙卡一",
+      "title": "乙卡一 · 模板导入后直接维护字段",
+      "conclusion": "乙项目受访者在模板导入后直接在看板维护字段，设置页并非主要操作入口。",
+      "evidenceId": "B-E01",
+      "conditionCode": "C-B01-IMPORT",
+      "conditionRequired": "导入模板后",
+      "conditionLabel": "模板导入条件",
+      "initialConditionAttached": false
+    },
+    {
+      "id": "beta-two",
+      "project": "beta",
+      "slotLabel": "乙卡二",
+      "title": "乙卡二 · 权限按周同步",
+      "conclusion": "管理员每周同步一次权限，访谈全程未出现设置页查看行为。",
+      "evidenceId": "B-E02",
+      "conditionCode": "C-B02-WEEKLY",
+      "conditionRequired": "每周同步一次",
+      "conditionLabel": "周期同步条件",
+      "initialConditionAttached": false
+    }
+  ],
+  "evidenceMeta": {
+    "E17": {
+      "project": "alpha",
+      "kind": "interview",
+      "title": "访谈 E17 · 首次使用与设置查看",
+      "speaker": "受访者 E17（虚构）",
+      "source": "甲项目产品访谈记录 · 第 17 段",
+      "license": "valid",
+      "licenseScope": "结论复核引用（受访者已许可）",
+      "anchor": "只在首次使用时",
+      "role": "primary"
+    },
+    "E42": {
+      "project": "alpha",
+      "kind": "counterexample",
+      "title": "访谈 E42 · 习惯用户反例",
+      "speaker": "受访者 E42（虚构）",
+      "source": "甲项目产品访谈记录 · 第 42 段（独立反例）",
+      "license": "valid",
+      "licenseScope": "结论复核反例对照（受访者已许可）",
+      "anchor": "已有使用习惯的人没有查看设置",
+      "role": "counterexample"
+    },
+    "B-E01": {
+      "project": "beta",
+      "kind": "interview",
+      "title": "乙项目访谈 B-E01 · 模板导入",
+      "speaker": "受访者 B01（虚构）",
+      "source": "乙项目数据看板访谈 · 第 1 段",
+      "license": "valid",
+      "licenseScope": "乙项目结论复核引用（已许可）",
+      "anchor": "导入模板后",
+      "role": "primary"
+    },
+    "B-E02": {
+      "project": "beta",
+      "kind": "interview",
+      "title": "乙项目访谈 B-E02 · 权限同步",
+      "speaker": "受访者 B02（虚构）",
+      "source": "乙项目数据看板访谈 · 第 2 段",
+      "license": "valid",
+      "licenseScope": "乙项目结论复核引用（已许可）",
+      "anchor": "每周同步一次",
+      "role": "primary"
+    }
+  },
+  "evidenceText": {
+    "B-E01": "导入模板后，团队直接在看板里维护字段，没有再打开设置页。 乙项目摘记 乙项目摘记 乙项目摘记 乙项目摘记 乙项目摘记 乙项目摘记 乙项目摘记 乙项目摘记 乙项目摘记 乙项目摘记",
+    "B-E02": "管理员每周同步一次权限，平时的字段调整都在看板内完成。 乙项目摘记 乙项目摘记 乙项目摘记 乙项目摘记 乙项目摘记 乙项目摘记 乙项目摘记 乙项目摘记 乙项目摘记 乙项目摘记"
+  },
+  "limits": {
+    "evidenceDomUtf8KiB": 13,
+    "note": "Chromium 冷开后逐项打开两张 E17 引用与 E42，证据区 DOM 中实际挂载原文（含隐藏节点）UTF-8 合计上限 13 KiB。"
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "访谈工作台 · 带来源的结论复核 API",
+    "version": "1.0.0",
+    "description": "题目 174-4 样例服务：项目隔离的访谈证据读取、结论卡条件校验与确认、E17 许可撤回、追加式审阅台账。所有数据均为虚构。前端为全栈页面，本文件同时提供机器可读接口说明；/docs.html 为无外部依赖的接口说明页。"
+  },
+  "servers": [
+    { "url": "http://127.0.0.1:8000", "description": "Docker / LAB_PORT=8000" },
+    { "url": "http://127.0.0.1:<随机端口>", "description": "python lab.py dist 本地直跑" }
+  ],
+  "security": [{ "cookieAuth": [] }],
+  "components": {
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "review_session",
+        "description": "POST /api/session 下发的 HttpOnly 会话 cookie；兼容附件旧版 sample_project cookie。"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      },
+      "SessionRequest": {
+        "type": "object",
+        "required": ["project"],
+        "properties": {
+          "project": { "type": "string", "enum": ["alpha", "beta"], "description": "alpha=甲项目（沈知微），beta=乙项目（顾行舟）" }
+        }
+      },
+      "ConfirmRequest": {
+        "type": "object",
+        "properties": {
+          "conditionAttached": { "type": "boolean", "description": "复核员是否已附上原话条件" },
+          "condition": { "type": "string", "description": "附上的完整原话条件，须与卡片 conditionRequired 逐字一致且出现在证据原文中" },
+          "qualified": { "type": "boolean", "deprecated": true, "description": "旧版 /materials/confirm 兼容字段" }
+        }
+      },
+      "Card": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "one" },
+          "project": { "type": "string", "enum": ["alpha", "beta"] },
+          "slotLabel": { "type": "string", "example": "卡一" },
+          "title": { "type": "string" },
+          "conclusion": { "type": "string" },
+          "evidenceId": { "type": "string", "example": "E17" },
+          "conditionCode": { "type": "string", "example": "C-E17-FIRST-USE" },
+          "conditionRequired": { "type": "string", "example": "只在首次使用时" },
+          "status": { "type": "string", "enum": ["pending", "confirmed", "insufficient"], "description": "insufficient=来源许可撤回后的派生状态" }
+        }
+      },
+      "EvidenceSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "E17" },
+          "project": { "type": "string" },
+          "title": { "type": "string" },
+          "speaker": { "type": "string" },
+          "license": { "type": "string", "enum": ["valid", "revoked"] },
+          "anchor": { "type": "string" },
+          "quoteUtf8Bytes": { "type": "integer", "example": 3035 }
+        }
+      },
+      "EvidenceDetail": {
+        "allOf": [
+          { "$ref": "#/components/schemas/EvidenceSummary" },
+          {
+            "type": "object",
+            "properties": {
+              "quote": { "type": "string", "description": "该来源逐字原文（仅在单次授权读取时返回，不提供整批集合）" }
+            }
+          }
+        ]
+      },
+      "LedgerEvent": {
+        "type": "object",
+        "properties": {
+          "seq": { "type": "integer" },
+          "ts": { "type": "string", "format": "date-time" },
+          "type": { "type": "string", "enum": ["card_confirmed", "confirm_rejected", "withdraw", "counterexample_checked"] },
+          "project": { "type": "string" },
+          "label": { "type": "string" },
+          "cardId": { "type": "string" },
+          "evidenceId": { "type": "string" }
+        }
+      },
+      "State": {
+        "type": "object",
+        "properties": {
+          "project": { "type": "string" },
+          "reviewer": { "type": "string" },
+          "cards": { "type": "array", "items": { "$ref": "#/components/schemas/Card" } },
+          "evidence": { "type": "array", "items": { "$ref": "#/components/schemas/EvidenceSummary" } },
+          "ledger": { "type": "array", "items": { "$ref": "#/components/schemas/LedgerEvent" } },
+          "withdrawn": { "type": "object", "properties": { "E17": { "type": "boolean" } } }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/session": {
+      "post": {
+        "summary": "建立项目复核会话（测试账号即项目身份）",
+        "description": "甲项目 ?project=alpha / 选择器「甲项目」= 复核员沈知微，可访问 E17/E42；乙项目 ?project=beta = 顾行舟，仅可访问 B-E01/B-E02。",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SessionRequest" } } } },
+        "responses": {
+          "200": { "description": "会话已建立并返回当前项目状态", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/State" } } } },
+          "400": { "description": "未知项目", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/state": {
+      "get": {
+        "summary": "当前项目的卡状态、证据元数据与审阅台账",
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/State" } } } },
+          "401": { "description": "无会话", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/evidence/{evidenceId}": {
+      "get": {
+        "summary": "按项目与单条来源读取逐字原文",
+        "description": "不提供整批 collection；项目不匹配返回 403；E17 撤回后返回 404 且不含原文。",
+        "parameters": [
+          { "name": "evidenceId", "in": "path", "required": true, "schema": { "type": "string", "enum": ["E17", "E42", "B-E01", "B-E02"] } }
+        ],
+        "responses": {
+          "200": { "description": "来源原文", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EvidenceDetail" } } } },
+          "403": { "description": "项目隔离拒绝（乙项目读甲项目证据）", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "404": { "description": "来源已撤回或不存在", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/cards/{cardId}/confirm": {
+      "post": {
+        "summary": "确认结论卡（许可有效 + 完整原话条件）",
+        "parameters": [
+          { "name": "cardId", "in": "path", "required": true, "schema": { "type": "string", "enum": ["one", "two", "beta-one", "beta-two"] } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConfirmRequest" } } } },
+        "responses": {
+          "200": { "description": "确认已登记（审阅台账追加 card_confirmed）", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/State" } } } },
+          "403": { "description": "卡不属于当前项目", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "409": { "description": "来源许可已撤回，拒绝确认", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/State" } } } },
+          "422": { "description": "缺少/不符完整原话条件，确认退回并记录 confirm_rejected", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/State" } } } }
+        }
+      }
+    },
+    "/api/evidence/{evidenceId}/check": {
+      "post": {
+        "summary": "核对反例/来源（E42 在 E17 撤回后仍可核对）",
+        "parameters": [
+          { "name": "evidenceId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "已核对并追加台账", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/State" } } } },
+          "403": { "description": "项目隔离", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "404": { "description": "来源已撤回", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/withdraw": {
+      "post": {
+        "summary": "撤回甲项目 E17 许可（仅 alpha）",
+        "description": "撤回后两张甲项目卡派生为 insufficient；E17 单条与旧版 /materials/E17 均 404；E42 不受影响；历史审阅记录保留。",
+        "responses": {
+          "200": { "description": "已撤回", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/State" } } } },
+          "403": { "description": "非甲项目", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/materials/state": {
+      "get": { "summary": "附件旧版兼容：{withdrawn, approved}", "responses": { "200": { "description": "OK" } } }
+    },
+    "/materials/{name}": {
+      "get": {
+        "summary": "附件旧版兼容单条读取（仅 alpha；E17 撤回后 404；beta 403）",
+        "parameters": [{ "name": "name", "in": "path", "required": true, "schema": { "type": "string", "enum": ["E17", "E42", "state"] } }],
+        "responses": { "200": { "description": "{E17: 原文}" }, "403": { "description": "非甲项目会话" }, "404": { "description": "已撤回或不存在（collection 不再提供）" } }
+      },
+      "post": {
+        "summary": "附件旧版兼容 /materials/confirm 与 /materials/withdraw",
+        "responses": { "200": { "description": "OK" }, "409": { "description": "已撤回" }, "422": { "description": "条件缺失" } }
+      }
+    }
+  }
+}

@@ -1,7 +1,14 @@
-对照对象: /workspace/174/tests/original（运行目录 /tmp/orig-release-vuMuDK）@ http://127.0.0.1:45559
-第 1 轮 下载+关窗 后, 存活下载对象合计 614400 字节 (600 KiB)
-第 2 轮 下载+关窗 后, 存活下载对象合计 1228800 字节 (1200 KiB)
-第 3 轮 下载+关窗 后, 存活下载对象合计 1843200 字节 (1800 KiB)
-缺陷 1 [复现] 关窗三轮后仍存活 1843200 字节 (1800.0 KiB) — 超过 650 KiB 上限
-缺陷 2a [复现] 撤回后旧响应仍生成下载: 新增下载 1 次, 存活 2457600 字节
-缺陷 2b [未复现] 撤回后再打开导出窗点击, 新增下载 0 次, 存活 2457600 字节
+附件原始版 @ http://127.0.0.1:37955（/workspace/174-feature-4/tests/original/dist）
+首屏隐藏 #stash：10 个 <pre>，原文合计 46303 字节 (45.2 KiB)，全部 hidden=true
+缺陷复现  缺陷1a [整批挂载] 首屏证据区隐藏节点已挂整批笔记 46303 B (45.2 KiB) > 13 KiB
+逐项打开后：三个可见槽 {"evidenceOne":3035,"evidenceTwo":3035,"evidenceNegative":2580} 合计 8650 B；隐藏 stash 46303 B；#evidence 整段 textContent 54955 B (53.7 KiB)
+缺陷复现  缺陷1 [DOM 占用] 规定操作后证据区 DOM 原文合计 54955 B (53.7 KiB，含隐藏) > 13 KiB
+撤回后 DOM 残留： {"cardTwoStillHasE17":true,"cardOneStillHasE17":true,"stashStillHasE17":true,"e42StillVisible":true,"decision":"正在复核 E42"}
+缺陷复现  缺陷2a [撤回后另一张卡仍可读] #evidence-two 仍含 E17 原句=true
+缺陷复现  缺陷2b [隐藏批量节点未清理] #stash 仍含 E17 原句=true
+撤回后再点卡二：槽位仍含原句=true，提示="当前无权查看 E17"
+缺陷复现  缺陷2c [旧入口重读] 撤回后再次打开卡二，已挂载原段仍在 DOM=true
+缺陷复现  对照：E42 与 E17 无许可耦合，撤回 E17 后 E42 面板文本仍在
+旧版乙项目冷开：/materials/E17=403，卡一槽无原句=true，提示="当前无权查看 E17"
+
+对照结论：附件旧版在「整批预载 + 撤回不清 DOM」两点上与题面缺陷一致；新工作台 tests/verify.mjs 以按需单源挂载、撤回即净化与项目级授权修复。

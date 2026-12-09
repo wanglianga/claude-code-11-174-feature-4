@@ -1,5 +1,12 @@
 .git
-_fixture
+.gitignore
+.fixture
+data
 tests
 *.md
 docker-compose.yml
+__pycache__
+*.pyc
+*.pyo
+tests/downloads
+tests/results.json

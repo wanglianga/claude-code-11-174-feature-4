@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>接口说明 · 访谈工作台复核 API</title>
+<style>
+  body{font:15px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#f4f7fa;color:#182536}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:22px} h2{font-size:17px;margin:26px 0 8px;border-left:4px solid #173e73;padding-left:10px}
+  .card{background:#fff;border:1px solid #c3cfdd;border-radius:10px;padding:14px 16px;margin:10px 0}
+  .row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .m{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;border-radius:6px;padding:2px 8px;font-size:13px;color:#fff}
+  .get{background:#177245}.post{background:#173e73}
+  code{background:#eef2f7;border:1px solid #dde5ef;border-radius:4px;padding:0 4px;font-size:.92em}
+  table{border-collapse:collapse;width:100%;font-size:14px} th,td{border:1px solid #d3dde9;padding:6px 9px;text-align:left;vertical-align:top}
+  th{background:#eef2f7} a{color:#173e73}
+  .tag{font-size:12px;background:#fff4d6;color:#9a6700;border:1px solid #f0d98c;border-radius:999px;padding:1px 8px}
+</style>
+<body>
+<div class="wrap">
+  <h1>访谈工作台 · 带来源的结论复核 API</h1>
+  <p>本页为无外部依赖的接口说明，机器可读规范见 <a href="/openapi.json">/openapi.json</a>（OpenAPI 3.0.3）。
+     业务操作页面在 <a href="/">/</a>；项目身份即测试账号：<code>?project=alpha</code> 甲项目复核员沈知微，<code>?project=beta</code> 乙项目复核员顾行舟。</p>
+  <div id="endpoints"><p>正在加载 openapi.json…</p></div>
+  <h2>关键规则</h2>
+  <div class="card">
+    <table>
+      <tr><th>规则</th><th>实现</th></tr>
+      <tr><td>项目隔离</td><td>乙项目会话读取 <code>E17</code>/<code>E42</code> 返回 403；甲项目不能读乙项目 <code>B-E01/B-E02</code>。</td></tr>
+      <tr><td>确认条件</td><td>两张甲项目卡（<code>one</code>/<code>two</code>）均须 E17 许可有效，且提交条件与 <code>只在首次使用时</code> 逐字一致并存在于原文；否则 422 并记录 <code>confirm_rejected</code>。</td></tr>
+      <tr><td>撤回 E17</td><td><code>POST /api/withdraw</code> 后 E17 详情与旧版 <code>/materials/E17</code> 均 404；两卡状态派生为 <code>insufficient</code>（页面显示「来源不足」）；<code>E42</code> 仍 200 可核对。</td></tr>
+      <tr><td>记录保留</td><td>确认/退回/撤回/反例核对追加写入 <code>data/ledger.json</code>（<code>LAB_DATA_DIR</code> 可改），撤回不删除历史。</td></tr>
+      <tr><td>DOM 占用</td><td>前端只在打开引用时挂载单条原文、按来源去重思路分槽渲染，不预载整批集合；Chromium 实测三项打开后证据区原文 UTF-8 合计 &lt; 13 KiB（含隐藏节点口径）。</td></tr>
+    </table>
+  </div>
+</div>
+<script>
+fetch('/openapi.json').then(r=>r.json()).then(spec=>{
+  const box=document.getElementById('endpoints'); box.replaceChildren();
+  const order=['/api/session','/api/state','/api/evidence/{evidenceId}','/api/cards/{cardId}/confirm','/api/evidence/{evidenceId}/check','/api/withdraw','/materials/state','/materials/{name}'];
+  for(const p of order){
+    const item=spec.paths[p]; if(!item) continue;
+    for(const method of ['get','post']){
+      const op=item[method]; if(!op) continue;
+      const card=document.createElement('div'); card.className='card';
+      const row=document.createElement('div'); row.className='row';
+      const m=document.createElement('span'); m.className='m '+method; m.textContent=method.toUpperCase();
+      const path=document.createElement('code'); path.textContent=p;
+      const sum=document.createElement('strong'); sum.textContent=op.summary||'';
+      row.append(m,path,sum); card.append(row);
+      if(op.description){const d=document.createElement('p');d.textContent=op.description;d.style.margin='6px 0 0';card.append(d);}
+      box.append(card);
+    }
+  }
+}).catch(e=>{document.getElementById('endpoints').textContent='openapi.json 加载失败：'+e;});
+</script>
+</body>
+</html>
